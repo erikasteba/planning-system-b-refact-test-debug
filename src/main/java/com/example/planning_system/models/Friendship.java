@@ -2,6 +2,8 @@ package com.example.planning_system.models;
 
 import com.example.planning_system.enums.FriendshipStatus;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.ToString;
 
@@ -10,6 +12,8 @@ import java.time.LocalDateTime;
 @Data
 @ToString
 @Entity
+@Builder
+@AllArgsConstructor
 public class Friendship {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,5 +31,8 @@ public class Friendship {
 
     private LocalDateTime createdAt;
 
+    public Friendship() {
+
+    }
 }
 
