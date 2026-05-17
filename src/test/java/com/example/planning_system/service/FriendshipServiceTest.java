@@ -6,6 +6,7 @@ import com.example.planning_system.models.Friendship;
 import com.example.planning_system.models.User;
 import com.example.planning_system.repositories.FriendshipRepository;
 import com.example.planning_system.repositories.UserRepository;
+import lombok.AllArgsConstructor;
 import org.junit.Before;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,10 +57,10 @@ class FriendshipServiceTest {
         when(friendshipRepository.findByUser1AndUser2AndStatus(sender, receiver, FriendshipStatus.PENDING))
                 .thenReturn(Optional.of(pendingFriendship));
 
-        //Friendship result = underTest.findPendingFriendRequest(1L, 2L);
+        Friendship result = underTest.findPendingFriendRequest(1L, 2L);
 
-        //assertNotNull(result);
-        //assertEquals(FriendshipStatus.PENDING, result.getStatus());
+        assertNotNull(result);
+        assertEquals(FriendshipStatus.PENDING, result.getStatus());
     }
     @Test
     public void testSendRequest() {
@@ -97,10 +98,13 @@ class FriendshipServiceTest {
         Friendship friendship1 = new Friendship();
         friendship1.setUser1(user);
         friendship1.setUser2(friend1);
+        friendship1.setStatus(FriendshipStatus.ACCEPTED);
 
         Friendship friendship2 = new Friendship();
         friendship2.setUser1(user);
         friendship2.setUser2(friend2);
+        friendship2.setStatus(FriendshipStatus.ACCEPTED);
+
 
         List<Friendship> friendships = new ArrayList<>();
         friendships.add(friendship1);
@@ -195,5 +199,41 @@ class FriendshipServiceTest {
                 .thenReturn(Optional.empty());
 
         assertThrows(FriendshipException.class, () -> underTest.declineFriendRequest(1L, 2L));
+    }
+
+    @Test
+    public void testListFriendIds_Success() {
+        User user = new User();
+        user.setId(1L);
+
+        User friend1 = new User();
+        friend1.setId(2L);
+
+        User friend2 = new User();
+        friend2.setId(3L);
+
+        Friendship friendship1 = new Friendship();
+        friendship1.setUser1(user);
+        friendship1.setUser2(friend1);
+        friendship1.setStatus(FriendshipStatus.ACCEPTED);
+
+        Friendship friendship2 = new Friendship();
+        friendship2.setUser1(user);
+        friendship2.setUser2(friend2);
+        friendship2.setStatus(FriendshipStatus.ACCEPTED);
+
+        List<Friendship> friendships = new ArrayList<>();
+        friendships.add(friendship1);
+        friendships.add(friendship2);
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(friendshipRepository.findByUser1OrUser2(user, user)).thenReturn(friendships);
+
+        List<Long> result = underTest.listFriendIds(1L);
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertTrue(result.contains(2L));
+        assertTrue(result.contains(3L));
     }
 }
